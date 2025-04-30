@@ -18,6 +18,7 @@ from tools.chart_generation_tool import gerar_grafico
 from tools.internet_search_tool import pesquisar_internet
 from db.memory import load_memory, save_memory
 from fastapi.responses import Response
+from dotenv import load_dotenv
 
 
 async def sse_stream(generator):
@@ -26,6 +27,7 @@ async def sse_stream(generator):
 
 
 async def process_question(user_id: str, question: str, file=None, file_ext=".pdf", filename = None):
+    load_dotenv()
     retriever = ingest_and_get_retriever(file, file_ext)
     
     if filename:

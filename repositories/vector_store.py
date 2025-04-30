@@ -9,7 +9,7 @@ from langchain.text_splitter import RecursiveCharacterTextSplitter
 
 def ingest_and_get_retriever(file=None, file_ext=None):
     # 🔐 Carrega chave da OpenAI de forma segura
-    os.environ.pop("OPENAI_API_KEY", None)
+    #os.environ.pop("OPENAI_API_KEY", None)
     load_dotenv()
     openai_key = os.getenv("OPENAI_API_KEY")
 

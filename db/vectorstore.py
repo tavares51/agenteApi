@@ -9,7 +9,7 @@ from dotenv import load_dotenv
 CHROMA_PATH = "../chroma_db"
 
 def setup_vectorstore(documents=None):
-    os.environ.pop("OPENAI_API_KEY", None)
+    #os.environ.pop("OPENAI_API_KEY", None)
     load_dotenv()
     embedding = OpenAIEmbeddings(api_key=os.getenv("OPENAI_API_KEY"))
     if documents:

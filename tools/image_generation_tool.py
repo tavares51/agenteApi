@@ -11,7 +11,7 @@ class ImageGenerationTool:
         os.makedirs(self.output_dir, exist_ok=True)
 
     def run(self, prompt: str) -> str:
-        os.environ.pop("OPENAI_API_KEY", None)
+        #os.environ.pop("OPENAI_API_KEY", None)
         load_dotenv()
         client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 

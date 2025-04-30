@@ -57,3 +57,4 @@ tmp_docs/
 chroma_db/
 .env
 static/
+render.yaml

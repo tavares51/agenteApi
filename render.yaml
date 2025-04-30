@@ -1,12 +1,10 @@
 services:
   - type: web
-    name: rag-api
+    name: api-chat
     env: python
-    plan: starter  # Plano Starter (pago)
-    buildCommand: |
-      pip install -r requirements.txt
-      python jobs/update_vectorstore.py
-    startCommand: uvicorn main:app --host 0.0.0.0 --port 10000
+    plan: starter  # ou free (caso esteja em plano gratuito)
+    buildCommand: pip install -r requirements.txt
+    startCommand: ./start.sh
     autoDeploy: true
     envVars:
       - key: OPENAI_API_KEY

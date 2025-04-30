@@ -27,6 +27,10 @@ async def sse_stream(generator):
 
 async def process_question(user_id: str, question: str, file=None, file_ext=".pdf"):
     retriever = ingest_and_get_retriever(file, file_ext)
+    
+    if file:
+        question = f"{question}. Use o docuemnto: {file}{file_ext} como referencia."
+    
     callback = AsyncMarkdownCallbackHandler()
 
     llm = ChatOpenAI(
@@ -108,4 +112,4 @@ async def process_question(user_id: str, question: str, file=None, file_ext=".pd
     await save_memory(user_id, memory)
 
     # return StreamingResponse(callback.stream(), media_type="text/markdown")
-    return {"resposta": Response(content=result["output"], media_type="text/markdown")}
+    return Response(content=result["output"], media_type="text/markdown")

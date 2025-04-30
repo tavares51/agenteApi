@@ -52,27 +52,49 @@ def gerar_grafico(config_json: str) -> str:
 # ===== helpers =====
 def _grafico_online(tipo, titulo, dados):
     import urllib.parse
+
     tipo_chart = {
-        "barras":"bar", "pizza":"pie",
-        "linha":"line", "área":"line", "dispersão":"scatter"
+        "barras": "bar",
+        "pizza": "pie",
+        "linha": "line",
+        "área": "line",
+        "dispersão": "scatter"
     }.get(tipo)
+
     if not tipo_chart:
         return f"❌ Tipo '{tipo}' não suportado."
+
+    # Detectar se dados é lista de listas [x, y]
+    if isinstance(dados, list) and len(dados) == 2 and all(isinstance(x, list) for x in dados):
+        labels = dados[0]
+        values = dados[1]
+    elif isinstance(dados, dict):
+        labels = list(dados.keys())
+        values = list(dados.values())
+    else:
+        return "❌ Formato de 'dados' inválido: deve ser dict ou par de listas [x, y]."
 
     cfg = {
         "type": tipo_chart,
         "data": {
-            "labels": list(dados.keys()),
+            "labels": labels,
             "datasets": [{
                 "label": titulo,
-                "data": list(dados.values()),
-                "fill": (tipo=="área")
+                "data": values,
+                "fill": (tipo == "área")
             }]
         },
-        "options": {"title":{"display":True,"text":titulo}}
+        "options": {
+            "title": {
+                "display": True,
+                "text": titulo
+            }
+        }
     }
+
     url = "https://quickchart.io/chart?c=" + urllib.parse.quote(json.dumps(cfg))
     return f"📊 **Gráfico online**\n\n![graf]({url})\n\n🔗 {url}"
+
 
 def _grafico_local(tipo, titulo, dados, eixo_x, eixo_y):
     output = "./static/graficos"; os.makedirs(output, exist_ok=True)

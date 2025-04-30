@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>🎤 Transcrição de Áudio - AgenteAPI</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container py-5">
+    <h1 class="mb-4 text-center">🎤 Transcrever Áudio para Texto</h1>
+
+    <div class="card p-4 shadow-sm">
+        <div class="mb-3 text-center">
+            <button id="start" class="btn btn-primary">🎙️ Iniciar Gravação</button>
+            <button id="stop" class="btn btn-danger" disabled>🛑 Parar Gravação</button>
+        </div>
+
+        <div class="mb-3">
+            <p id="status" class="text-muted">Aguardando gravação...</p>
+        </div>
+
+        <div class="mb-3">
+            <h4>📝 Texto Transcrito:</h4>
+            <pre id="resultado" class="p-3 bg-white rounded border"></pre>
+        </div>
+    </div>
+</div>
+
+<script>
+    let mediaRecorder;
+    let audioChunks = [];
+
+    const startButton = document.getElementById('start');
+    const stopButton = document.getElementById('stop');
+    const status = document.getElementById('status');
+    const resultado = document.getElementById('resultado');
+
+    startButton.onclick = async () => {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            mediaRecorder = new MediaRecorder(stream);
+            audioChunks = [];
+
+            mediaRecorder.ondataavailable = event => {
+                audioChunks.push(event.data);
+            };
+
+            mediaRecorder.onstop = async () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+                const formData = new FormData();
+                formData.append('file', audioBlob, 'gravacao.wav');
+
+                status.innerText = "⏳ Transcrevendo...";
+
+                try {
+                    const response = await fetch("http://localhost:8000/transcrever/transcrever-audio", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const data = await response.json();
+
+                    if (data.success) {
+                        resultado.innerText = data.texto;
+                        status.innerText = "✅ Transcrição concluída!";
+                    } else {
+                        status.innerText = "❌ " + data.message;
+                        resultado.innerText = "";
+                    }
+                } catch (error) {
+                    console.error(error);
+                    status.innerText = "❌ Erro na comunicação com servidor.";
+                    resultado.innerText = "";
+                }
+            };
+
+            mediaRecorder.start();
+            startButton.disabled = true;
+            stopButton.disabled = false;
+            status.innerText = "🎙️ Gravando áudio...";
+        } catch (error) {
+            console.error(error);
+            status.innerText = "❌ Falha ao acessar o microfone.";
+        }
+    };
+
+    stopButton.onclick = () => {
+        mediaRecorder.stop();
+        startButton.disabled = false;
+        stopButton.disabled = true;
+        status.innerText = "⏳ Processando áudio...";
+    };
+</script>
+
+</body>
+</html>

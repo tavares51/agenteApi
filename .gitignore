@@ -1,0 +1,59 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.pyc
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+*.log
+
+# Environments
+.venv/
+env/
+venv/
+ENV/
+Pipfile.lock
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# FastAPI static/generated content
+/static/graficos/*
+!static/graficos/.gitkeep
+
+# Temp files
+*.tmp
+*.bak
+*.swp
+*.old
+*.orig
+
+# Tesseract outputs (se você usar OCR manualmente)
+*.box
+*.lstmf
+*.traineddata
+
+# Notebooks e cache
+.ipynb_checkpoints/
+__pypackages__/
+
+# PDFs ou imagens de entrada (se não quiser versionar uploads)
+tmp/
+docs/
+tmp_docs/
+#firebase_key.json
+tmp_docs/
+chroma_db/
+.env
+static/

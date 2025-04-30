@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <title>Streaming com SSE</title>
+</head>
+
+<body>
+  <h2>Streaming de Resposta</h2>
+  <textarea id="pergunta" rows="4" cols="50">Qual é a capital da França?</textarea>
+  <br><br>
+  <button onclick="iniciarStream()">Enviar</button>
+  <h3>Resposta:</h3>
+  <div id="resposta" style="white-space: pre-wrap; border: 1px solid #ccc; padding: 1rem;"></div>
+
+  <script>
+    function iniciarStream() {
+      const pergunta = document.getElementById("pergunta").value;
+      const resposta = document.getElementById("resposta");
+      resposta.textContent = "";
+
+      fetch("http://127.0.0.1:8000/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pergunta })
+      }).then(response => {
+        const reader = response.body.getReader();
+        const decoder = new TextDecoder();
+
+        const read = async () => {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            const chunk = decoder.decode(value, { stream: true });
+            const parts = chunk.split("data: ").filter(Boolean);
+            for (const part of parts) {
+              resposta.textContent += part.trim() + "\n";
+            }
+          }
+        };
+        read();
+      });
+    }
+  </script>
+</body>
+
+</html>

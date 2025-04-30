@@ -44,4 +44,4 @@ async def chat_endpoint(request: ChatRequest):
             tmp_path = tmp.name
         file = open(tmp_path, "rb")
 
-    return await process_question(question=request.pergunta, user_id=request.user, file=file, file_ext=file_ext)
+    return await process_question(question=request.pergunta, user_id=request.user, file=file, file_ext=file_ext, filename=request.nome_arquivo)

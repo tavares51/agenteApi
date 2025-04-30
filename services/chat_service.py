@@ -11,7 +11,7 @@ from langchain.memory import ConversationBufferMemory
 from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.chains import RetrievalQA
 from utils.prompt import getPrompt
-from langchain_experimental.tools import PythonREPLTool
+from langchain_experimental.tools import PythonREPLTool 
 from tools.image_generation_tool import ImageGenerationTool
 from tools.interpret_image_tool import InterpretarImagemTool
 from tools.chart_generation_tool import gerar_grafico
@@ -25,17 +25,17 @@ async def sse_stream(generator):
         yield f"data: {chunk}\n\n"
 
 
-async def process_question(user_id: str, question: str, file=None, file_ext=".pdf"):
+async def process_question(user_id: str, question: str, file=None, file_ext=".pdf", filename = None):
     retriever = ingest_and_get_retriever(file, file_ext)
     
-    if file:
-        question = f"{question}. Use o docuemnto: {file}{file_ext} como referencia."
-    
+    if filename:
+        question = f"{question}\n\n(Considere o documento {filename} enviado como base para a resposta.)"
+
     callback = AsyncMarkdownCallbackHandler()
 
     llm = ChatOpenAI(
         model="gpt-4o",
-        temperature=0.65,
+        temperature=0.75,
         streaming=False,
         # callbacks=[callback],
         openai_api_key=os.getenv("OPENAI_API_KEY")
@@ -55,11 +55,11 @@ async def process_question(user_id: str, question: str, file=None, file_ext=".pd
             description="Use esta ferramenta para interpretar documentos."
         ),
         PythonREPLTool(),
-        Tool(
-            name="InterpretarImagem",
-            func=InterpretarImagemTool().run,
-            description="Interpreta imagens usando OCR."
-        ),
+        #Tool(
+        #    name="InterpretarImagem",
+        #    func=InterpretarImagemTool().run,
+        #    description="Interpreta imagens usando OCR."
+        #),
         Tool(
             name="GerarImagem",
             func=ImageGenerationTool().run,

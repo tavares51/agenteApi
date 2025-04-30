@@ -21,6 +21,7 @@ app.add_middleware(
 )
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
+app.mount("/downloads", StaticFiles(directory="downloads"), name="downloads")
 
 # Rotas
 app.include_router(chat_router, prefix="/api", tags=["Chat"])

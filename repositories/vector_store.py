@@ -5,11 +5,12 @@ from langchain_openai.embeddings import OpenAIEmbeddings
 from langchain_community.vectorstores import Chroma
 from langchain_community.document_loaders import PyPDFLoader, TextLoader, UnstructuredImageLoader
 from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_community.vectorstores import SupabaseVectorStore
+from supabase import create_client
 
 
 def ingest_and_get_retriever(file=None, file_ext=None):
-    # 🔐 Carrega chave da OpenAI de forma segura
-    #os.environ.pop("OPENAI_API_KEY", None)
+    # os.environ.pop("OPENAI_API_KEY", None)
     load_dotenv()
     openai_key = os.getenv("OPENAI_API_KEY")
 
@@ -41,7 +42,8 @@ def ingest_and_get_retriever(file=None, file_ext=None):
         docs = loader.load()
         print(f"📄 Documentos carregados: {len(docs)}")
 
-        splitter = RecursiveCharacterTextSplitter(chunk_size=1000, chunk_overlap=200)
+        splitter = RecursiveCharacterTextSplitter(
+            chunk_size=1000, chunk_overlap=200)
         chunks = splitter.split_documents(docs)
         print(f"🔖 Chunks gerados: {len(chunks)}")
 
@@ -52,7 +54,35 @@ def ingest_and_get_retriever(file=None, file_ext=None):
         )
         vectordb.persist()
     else:
-        vectordb = Chroma(persist_directory=persist_path, embedding_function=embedding)
+        vectordb = Chroma(persist_directory=persist_path,
+                          embedding_function=embedding)
 
-    print(f"✅ Vector store carregado com {vectordb._collection.count()} documentos.")
+    print(
+        f"✅ Vector store carregado com {vectordb._collection.count()} documentos.")
     return vectordb.as_retriever()
+
+
+def get_retriever_supabase() -> SupabaseVectorStore:
+    """
+    Retorna um retriever baseado no vector store do Supabase.
+    Requer que as variáveis SUPABASE_URL e SUPABASE_KEY estejam definidas no .env.
+    """
+    os.environ.pop("OPENAI_API_KEY", None)
+    load_dotenv()
+
+    supabase_url = os.getenv("SUPABASE_URL")
+    supabase_key = os.getenv("SUPABASE_KEY")
+
+    if not supabase_url or not supabase_key:
+        raise ValueError("SUPABASE_URL e SUPABASE_KEY não estão definidas.")
+
+    client = create_client(supabase_url, supabase_key)
+    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+
+    vectorstore = SupabaseVectorStore(
+        client=client,
+        embedding=embeddings,
+        table_name="documents"
+    )
+
+    return vectorstore.as_retriever()

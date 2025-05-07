@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from routes.chat_route import router as chat_router
-#from routes import transcricao_route
+from routes import transcricao_route
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.staticfiles import StaticFiles
 
@@ -25,4 +25,4 @@ app.mount("/downloads", StaticFiles(directory="downloads"), name="downloads")
 
 # Rotas
 app.include_router(chat_router, prefix="/api", tags=["Chat"])
-#app.include_router(transcricao_route.router, prefix="/transcrever", tags=["Transcrição"])
+app.include_router(transcricao_route.router, prefix="/transcrever", tags=["Transcrição"])

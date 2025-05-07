@@ -1,88 +1,84 @@
-import asyncio
 import os
-from utils.streaming import AsyncMarkdownCallbackHandler
-from repositories.vector_store import ingest_and_get_retriever
-from fastapi.responses import StreamingResponse
-# from langchain_community.chat_models import ChatOpenAI
+from repositories.vector_store import get_retriever_supabase
 from langchain_openai import ChatOpenAI
-from langchain.agents import initialize_agent, AgentType, AgentExecutor, create_openai_functions_agent
+from langchain.agents import AgentExecutor, create_openai_functions_agent
 from langchain.tools import Tool
-from langchain.memory import ConversationBufferMemory
 from langchain.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain.chains import RetrievalQA
-from utils.prompt import getPrompt
-from langchain_experimental.tools import PythonREPLTool 
+from langchain_experimental.tools import PythonREPLTool
 from tools.image_generation_tool import ImageGenerationTool
-from tools.interpret_image_tool import InterpretarImagemTool
 from tools.chart_generation_tool import gerar_grafico
+from tools.analyze_file_base64_tool import AnalyzeFileBase64Tool
 from tools.internet_search_tool import pesquisar_internet
 from db.memory import load_memory, save_memory
 from fastapi.responses import Response
 from dotenv import load_dotenv
 
 
-async def sse_stream(generator):
-    async for chunk in generator:
-        yield f"data: {chunk}\n\n"
-
-
-async def process_question(user_id: str, question: str, file=None, file_ext=".pdf", filename = None):
+async def process_question(user_id: str, question: str, base64=None, filename=None):
+    #os.environ.pop("OPENAI_API_KEY", None)
     load_dotenv()
-    retriever = ingest_and_get_retriever(file, file_ext)
-    
-    if filename:
-        question = f"{question}\n\n(Considere o documento {filename} enviado como base para a resposta.)"
-
-    callback = AsyncMarkdownCallbackHandler()
+    retriever = None
 
     llm = ChatOpenAI(
         model="gpt-4o",
-        temperature=0.75,
+        temperature=0.7,
         streaming=False,
-        # callbacks=[callback],
         openai_api_key=os.getenv("OPENAI_API_KEY")
     )
 
-    rag_chain = RetrievalQA.from_chain_type(
-        llm=llm,
-        retriever=retriever,
-        chain_type="stuff",
-        chain_type_kwargs={"prompt": getPrompt()}
-    )
+    # Etapa 1 – Análise direta se vier arquivo base64
+    if base64 and filename:
+        extracted_content = AnalyzeFileBase64Tool().run(
+            base64_file=base64,
+            filename=filename,
+            pergunta=question
+        )
+
+        question = (
+            f"O conteúdo extraído do arquivo `{filename}` foi:\n\n"
+            f"{extracted_content}\n\n"
+            f"Com base nisso, responda à pergunta original: \"{question}\".\n"
+            #f"Se houver dados estruturados, gere um gráfico com a ferramenta 'GerarGrafico' se aplicável."
+        )
+    else:
+        print("Retriever vectorstore no supabase")
+        retriever = get_retriever_supabase()
+        rag_chain = RetrievalQA.from_chain_type(
+            llm=llm,
+            retriever=retriever
+        )
+
 
     tools = [
         Tool(
             name="RelatorioRAG",
-            func=rag_chain.run,
-            description="Use esta ferramenta para interpretar documentos."
+            func=rag_chain.run if not base64 else lambda _: "Sem vectorstore neste caso.",
+            description="Use esta ferramenta para interpretar documentos do vectorstore se nenhum arquivo foi enviado."
         ),
-        PythonREPLTool(),
-        #Tool(
-        #    name="InterpretarImagem",
-        #    func=InterpretarImagemTool().run,
-        #    description="Interpreta imagens usando OCR."
-        #),
         Tool(
             name="GerarImagem",
             func=ImageGenerationTool().run,
             description="Gera imagens a partir de descrições."
         ),
-        Tool(name="PesquisaWeb", func=pesquisar_internet,
-             description="Pesquise na internet as dúvidas dos usuários."),
-        Tool(name="GerarGrafico", func=gerar_grafico,
-             description="Gera gráfico online (QuickChart) ou local (PNG) a partir de JSON.")
+        Tool(
+            name="PesquisaWeb",
+            func=pesquisar_internet,
+            description="Pesquise na internet as dúvidas dos usuários."
+        ),
+        Tool(
+            name="GerarGrafico",
+            func=gerar_grafico,
+            description="Gera gráfico online (QuickChart) ou local (PNG) a partir de JSON."
+        ),
+        PythonREPLTool(),
     ]
-
-    # memory = ConversationBufferMemory(
-    #    memory_key="chat_history",
-    #    return_messages=True
-    # )
 
     memory = await load_memory(user_id)
 
     prompt = ChatPromptTemplate.from_messages([
         ("system", (
-            "Você é um assistente especialista em gerar gráficos e relatórios.\n"
+            "Você é um assistente especialista em gerar gráficos e relatórios com base dos documentos.\n"
             "Regras para gráficos:\n"
             "- Use 'GerarGraficoOnline' para gerar gráficos rápidos e públicos.\n"
             "- Use 'GerarGraficoLocal' se for necessário salvar o gráfico no servidor.\n"

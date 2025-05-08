@@ -49,7 +49,7 @@ class AnalyzeFileBase64Tool:
         try:
             docs = load_supported_file(temp_path)
 
-            vectorstore = FAISS.from_documents(docs, OpenAIEmbeddings())
+            vectorstore = FAISS.from_documents(docs, OpenAIEmbeddings(api_key=os.getenv("OPENAI_API_KEY")))
             
             llm = ChatOpenAI(model="gpt-4o", temperature=0.7, openai_api_key=os.getenv("OPENAI_API_KEY"))
 

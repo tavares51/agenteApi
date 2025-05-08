@@ -1,5 +1,6 @@
 import tempfile
 import base64
+from dotenv import load_dotenv
 from langchain.chains import RetrievalQA
 from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_community.vectorstores import FAISS
@@ -43,13 +44,14 @@ def load_supported_file(filepath: str):
 
 class AnalyzeFileBase64Tool:
     def run(self, base64_file: str, filename: str, pergunta: str) -> str:
+        load_dotenv()
         temp_path = save_base64_to_tempfile(base64_file, filename)
         try:
             docs = load_supported_file(temp_path)
 
             vectorstore = FAISS.from_documents(docs, OpenAIEmbeddings())
-
-            llm = ChatOpenAI(model="gpt-4o", temperature=0.7)
+            
+            llm = ChatOpenAI(model="gpt-4o", temperature=0.7, openai_api_key=os.getenv("OPENAI_API_KEY"))
 
             chain = RetrievalQA.from_chain_type(
                 llm=llm,

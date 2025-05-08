@@ -17,7 +17,7 @@ from dotenv import load_dotenv
 
 async def process_question(user_id: str, question: str, base64=None, filename=None):
     #os.environ.pop("OPENAI_API_KEY", None)
-    #load_dotenv()
+    load_dotenv()
     retriever = None
 
     llm = ChatOpenAI(

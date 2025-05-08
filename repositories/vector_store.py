@@ -67,7 +67,7 @@ def get_retriever_supabase() -> SupabaseVectorStore:
     Retorna um retriever baseado no vector store do Supabase.
     Requer que as variáveis SUPABASE_URL e SUPABASE_KEY estejam definidas no .env.
     """
-    os.environ.pop("OPENAI_API_KEY", None)
+    #os.environ.pop("OPENAI_API_KEY", None)
     load_dotenv()
 
     supabase_url = os.getenv("SUPABASE_URL")
@@ -77,7 +77,7 @@ def get_retriever_supabase() -> SupabaseVectorStore:
         raise ValueError("SUPABASE_URL e SUPABASE_KEY não estão definidas.")
 
     client = create_client(supabase_url, supabase_key)
-    embeddings = OpenAIEmbeddings(model="text-embedding-3-small")
+    embeddings = OpenAIEmbeddings(model="text-embedding-3-small", api_key=os.getenv("OPENAI_API_KEY"))
 
     vectorstore = SupabaseVectorStore(
         client=client,

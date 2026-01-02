@@ -1,59 +1,43 @@
-# 🧠 RAG com FastAPI + LangChain + Gráficos
+# AI Agent API
 
-Este projeto implementa um sistema de **RAG (Retrieval-Augmented Generation)** com suporte a:
+An experimental API focused on building intelligent agents and automation
+workflows using Python.
 
-- 💬 Respostas conversacionais em **português**
-- 📄 Recuperação de contexto via **vetores**
-- 📊 Geração automática de **gráficos com matplotlib**
-- 📁 Upload e ingestão de documentos
-- 🧠 **Memória** conversacional
-- 🌐 API robusta via **FastAPI** com suporte a **CORS**
-- 📦 Formato de resposta em **Markdown com streaming**
+This project demonstrates the integration of backend APIs with AI-oriented logic,
+showing how automated agents can process inputs and generate structured outputs.
 
 ---
 
-## 🚀 Funcionalidades
+## Key Features
 
-- ✅ Envio de perguntas com ou sem arquivo
-- ✅ Geração de relatórios estruturados com Markdown
-- ✅ Criação de gráficos salvos em `/static/graficos/`
-- ✅ Respostas com URL ou imagem base64
-- ✅ Histórico de conversas com memória
-- ✅ Suporte a múltiplas origens via CORS
+- API-driven agent execution
+- Modular architecture for AI components
+- Integration-ready design
+- Focus on automation and intelligent workflows
 
 ---
 
-📥 Requisição Exemplo (JSON)
-POST /chat
-Content-Type: application/json
+## Tech Stack
 
-{
-  "question": "Gere um gráfico das tarefas do cronograma.",
-  "file_base64": null
-}
+- Python
+- FastAPI / Flask
+- REST APIs
+- AI / Agent-based logic
 
-⚙️ Como Rodar
-Instalar dependências
+---
 
-bash
-Copiar
-Editar
+## Use Case
+
+This API can be adapted for:
+- Intelligent automation systems
+- AI-driven assistants
+- Backend services with decision-making logic
+- Experimental AI workflows
+
+---
+
+## How to Run
+
+```bash
 pip install -r requirements.txt
-Executar servidor
-
-bash
-Copiar
-Editar
-uvicorn main:app --reload
-Acessar
-
-API: http://localhost:8000/docs
-
-Gráficos: http://localhost:8000/static/graficos/
-
-
-
-
-
-
-
+python main.py

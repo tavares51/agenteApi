@@ -58,3 +58,9 @@ chroma_db/
 .env
 static/
 render.yaml
+# Secrets and local data (never commit)
+.env
+.env.*
+!.env.example
+firebase_key.json
+*.db

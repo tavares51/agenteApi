@@ -10,7 +10,7 @@ load_dotenv()
 def test_firebase():
     if not firebase_admin._apps:
         print("[INFO] Inicializando Firebase...")
-        cred = credentials.Certificate("firebase_key.json")
+        cred = credentials.Certificate(os.getenv("FIREBASE_CREDENTIALS_PATH", "firebase_key.json"))
         firebase_admin.initialize_app(cred, {
             'storageBucket': os.getenv("FIREBASE_STORAGE_BUCKET")
         })

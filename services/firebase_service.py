@@ -9,11 +9,11 @@ from dotenv import load_dotenv
 load_dotenv()
 
 def initialize_firebase():
-    """Inicializa o Firebase usando arquivo firebase_key.json"""
+    """Inicializa o Firebase com o arquivo de credenciais indicado em FIREBASE_CREDENTIALS_PATH (nunca versionado)."""
     if firebase_admin._apps:
         return  # Firebase já inicializado, não faz nada
 
-    cred = credentials.Certificate("firebase_key.json")  # Caminho relativo ao projeto
+    cred = credentials.Certificate(os.getenv("FIREBASE_CREDENTIALS_PATH", "firebase_key.json"))
     firebase_admin.initialize_app(cred, {
         'storageBucket': os.getenv("FIREBASE_STORAGE_BUCKET")
     })
